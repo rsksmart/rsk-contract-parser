@@ -1,5 +1,6 @@
 import { binarySearchNumber } from './utils'
 import { isAddress } from '@rsksmart/rsk-utils'
+import { delegateOf } from './delegation'
 
 export function BcSearch (nod3) {
   const getBlock = (hashOrNumber) => {
@@ -22,6 +23,7 @@ export function BcSearch (nod3) {
 
   const isContractAtBlock = async (address, blockNumber) => {
     let code = await nod3.eth.getCode(address, blockNumber)
+    if (delegateOf(code)) return false
     code = parseInt(code)
     return !isNaN(code) && code > 0
   }

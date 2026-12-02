@@ -1,5 +1,6 @@
 "use strict";Object.defineProperty(exports, "__esModule", { value: true });exports.BcSearch = BcSearch;exports.default = void 0;var _utils = require("./utils");
 var _rskUtils = require("@rsksmart/rsk-utils");
+var _delegation = require("./delegation");
 
 function BcSearch(nod3) {
   const getBlock = (hashOrNumber) => {
@@ -22,6 +23,7 @@ function BcSearch(nod3) {
 
   const isContractAtBlock = async (address, blockNumber) => {
     let code = await nod3.eth.getCode(address, blockNumber);
+    if ((0, _delegation.delegateOf)(code)) return false;
     code = parseInt(code);
     return !isNaN(code) && code > 0;
   };
