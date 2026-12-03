@@ -1,5 +1,6 @@
 import { ContractParser } from './lib/ContractParser'
 import { BcSearch } from './lib/BcSearch'
+import { delegateOf } from './lib/delegation'
 import Contract from './lib/Contract'
 import { getRskReleaseByBlockNumber, RSK_RELEASES } from './lib/nativeContracts/bridgeAbi'
 import { getLatestBridgeAbi, getLatestBridgeMethods, getBridgeAddress, getRemascAddress } from './lib/utils'
@@ -14,6 +15,7 @@ export {
   ContractParser,
   Contract,
   BcSearch,
+  delegateOf,
   getRskReleaseByBlockNumber,
   getLatestBridgeAbi,
   getLatestBridgeMethods,
