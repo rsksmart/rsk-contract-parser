@@ -307,6 +307,17 @@ const isNftTransfer = log => log.topics.length === 4 && [ERC721_TRANSFER_TOPIC0,
 const nftEventTopic0s = new Set(ERC721_AND_ERC1155_EVENT_TOPIC0S);
 ```
 
+### Authorization authorities (RSKIP-545)
+
+A set-code transaction (type `0x4`) carries an `authorizationList`, and the node returns no signer for its tuples. `recoverAuthority(tuple)` recovers it from the tuple's `yParity`, `r` and `s` over `keccak256(0x05 || rlp([chainId, address, nonce]))`. It returns the authority as a lowercase `0x`-prefixed address, or `null` where the node refuses the signature: a `yParity` other than 0 or 1, an `r` or `s` of 0, an `r` not below the curve order, an `s` above half the curve order, a signature that recovers no key, or a zero-address result. It does not check the chain id or the nonce: a tuple the node skips for those still has a signer.
+
+```javascript
+import { recoverAuthority } from '@rsksmart/rsk-contract-parser';
+
+// tx: a type-4 transaction as the node's eth_getTransactionByHash returns it
+const authorities = tx.authorizationList.map(recoverAuthority); // ['0xcf7c…6036', null, …]
+```
+
 ### Parsing Transaction Logs
 
 The `ContractParser` class allows to parse transaction logs.
