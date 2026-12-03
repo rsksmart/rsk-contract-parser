@@ -11,6 +11,7 @@ import reed from '../src/lib/nativeContracts/bridge-reed.json'
 import vetiver from '../src/lib/nativeContracts/bridge-vetiver.json'
 import { getRskReleaseByBlockNumber, RSK_RELEASES } from '../src/lib/nativeContracts/bridgeAbi'
 import { getBridgeAddress, getRemascAddress } from '../src/lib/utils'
+import { ContractParser } from '../src/lib/ContractParser'
 
 describe('All abis must be in ascendant order', () => {
   const mainnetAbis = RSK_RELEASES.mainnet
@@ -78,6 +79,44 @@ describe('getBridgeAbi(txBlockNumber, bitcoinNetwork) should return the correct 
     expect(() => getRskReleaseByBlockNumber([], 'mainnet')).to.throw()
     expect(() => getRskReleaseByBlockNumber({}, 'mainnet')).to.throw()
     expect(() => getRskReleaseByBlockNumber(true, 'mainnet')).to.throw()
+  })
+})
+
+describe('regtest', () => {
+  const newestReleases = ['mainnet', 'testnet'].map(network => RSK_RELEASES[network].at(-1))
+
+  for (const height of [0, 1, 13, 100000000, 'latest']) {
+    it(`Should return the newest release of mainnet and testnet for height ${height}`, () => {
+      const release = getRskReleaseByBlockNumber(height, 'regtest')
+      for (const newest of newestReleases) {
+        expect(release.name).to.equal(newest.name)
+        expect(release.abi).to.equal(newest.abi)
+      }
+    })
+  }
+
+  it('Should throw for a network that is not a key of RSK_RELEASES', () => {
+    expect(() => getRskReleaseByBlockNumber(0, undefined)).to.throw('network must be one of: mainnet, testnet, regtest')
+    expect(() => getRskReleaseByBlockNumber(0, 'toString')).to.throw('network must be one of')
+  })
+
+  describe('ContractParser with network id 33', () => {
+    const bridge = '0x0000000000000000000000000000000001000006'
+    const requester = '0xcd2a3d9f938e13cd947ec05abc7fe734df8dd826'
+    const iface = new Interface(vetiver.filter(i => i.type === 'event'))
+    const { data, topics } = iface.encodeEventLog(iface.getEvent('union_rbtc_requested'), [requester, 1000])
+    const log = { address: bridge, data, topics, blockNumber: '0xd', logIndex: '0x0' }
+    // nod3.net.version() returns the node's net_version as a string
+    const makeParser = id => new ContractParser({ nod3: {}, initConfig: { net: { id } }, txBlockNumber: 13 })
+
+    for (const id of ['33', 33]) {
+      it(`builds with id ${JSON.stringify(id)} and decodes a Bridge event`, () => {
+        const [event] = makeParser(id).parseTxLogs([{ ...log, topics: [...topics] }])
+        expect(event.event).to.equal('union_rbtc_requested')
+        expect(event.args).to.deep.equal([requester, '0x03e8'])
+        expect(event._addresses).to.deep.equal([requester])
+      })
+    }
   })
 })
 

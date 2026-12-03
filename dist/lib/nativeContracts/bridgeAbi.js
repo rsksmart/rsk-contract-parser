@@ -96,6 +96,14 @@ const RSK_RELEASES = exports.RSK_RELEASES = {
     name: 'vetiver',
     height: 7604200,
     abi: _bridgeVetiver.default
+  }],
+
+  // regtest activates every upgrade at genesis
+  regtest: [
+  {
+    name: 'vetiver',
+    height: 0,
+    abi: _bridgeVetiver.default
   }]
 
 };
@@ -103,7 +111,7 @@ const RSK_RELEASES = exports.RSK_RELEASES = {
 /**
  * Get the RSK release for a given block number and network.
  * @param {number | string} blockNumber - The block number to get the release for. Default is 'latest'.
- * @param {string} network - The network to get the release for. Can be either "testnet" or "mainnet".
+ * @param {string} network - The network to get the release for. Can be "mainnet", "testnet" or "regtest".
  * @returns {Object} The release for the given block number and network.
  * @example
  * const mainnetRelease = getRskReleaseByBlockNumber(6200000, 'mainnet')
@@ -131,8 +139,8 @@ function getRskReleaseByBlockNumber(blockNumber = 'latest', network) {
     throw new Error('blockNumber must be a number or "latest"');
   }
 
-  if (!['testnet', 'mainnet'].includes(network)) {
-    throw new Error('network must be either "testnet" or "mainnet"');
+  if (!Object.hasOwn(RSK_RELEASES, network)) {
+    throw new Error(`network must be one of: ${Object.keys(RSK_RELEASES).join(', ')}`);
   }
 
   const releases = RSK_RELEASES[network];
