@@ -1,7 +1,7 @@
 import { expect } from 'chai'
 import { delegateOf, BcSearch } from '../src'
 
-const delegate = '0x1234567890123456789012345678901234567890'
+const delegate = '0x1234567890abcdef1234567890abcdef12345678'
 const delegationCode = `0xef0100${delegate.slice(2)}`
 const contractCode = '0x6080604052348015600f57600080fd5b50'
 
