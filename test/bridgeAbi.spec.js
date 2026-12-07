@@ -95,6 +95,16 @@ describe('regtest', () => {
     })
   }
 
+  it('Should list every mainnet and testnet release by name, in mainnet order, active from height 0', () => {
+    const regtest = RSK_RELEASES.regtest
+    expect(regtest.map(release => release.name)).to.deep.equal(RSK_RELEASES.mainnet.map(release => release.name))
+    for (const network of ['mainnet', 'testnet']) {
+      for (const { name, abi } of RSK_RELEASES[network]) {
+        expect(regtest.find(release => release.name === name), name).to.include({ height: 0, abi })
+      }
+    }
+  })
+
   it('Should throw for a network that is not a key of RSK_RELEASES', () => {
     expect(() => getRskReleaseByBlockNumber(0, undefined)).to.throw('network must be one of: mainnet, testnet, regtest')
     expect(() => getRskReleaseByBlockNumber(0, 'toString')).to.throw('network must be one of')

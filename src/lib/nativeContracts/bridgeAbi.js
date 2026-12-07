@@ -97,16 +97,11 @@ export const RSK_RELEASES = {
       height: 7604200,
       abi: vetiver
     }
-  ],
-  // regtest activates every upgrade at genesis
-  regtest: [
-    {
-      name: 'vetiver',
-      height: 0,
-      abi: vetiver
-    }
   ]
 }
+
+// regtest activates every upgrade at genesis; mainnet lists every release, testnet starts at wasabi
+RSK_RELEASES.regtest = RSK_RELEASES.mainnet.map(release => ({ ...release, height: 0 }))
 
 /**
  * Get the RSK release for a given block number and network.

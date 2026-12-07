@@ -239,7 +239,7 @@ import {
 } from '@rsksmart/rsk-contract-parser';
 
 const network = 'mainnet';
-// createRskNodeProvider accepts 'mainnet' or 'testnet' only: for a regtest node, use nod3Connect(url) from '@rsksmart/rsk-contract-parser/dist/lib/nod3Connect'
+// For a regtest node: createRskNodeProvider('mainnet', 'http://localhost:4444') (the first argument only picks the default public URL), net.id '33', and 'regtest' as the network of getRskReleaseByBlockNumber below
 const nod3 = createRskNodeProvider(network);
 const initConfig = {
   net: {
