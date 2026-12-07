@@ -45,6 +45,7 @@ export function BcSearch (nod3) {
   const deploymentTx = async (address, { blockNumber, blockTrace, block, highBlock } = {}) => {
     try {
       blockNumber = blockNumber || await deploymentBlock(address, highBlock)
+      if (!blockNumber) return
       block = block || await nod3.eth.getBlock(blockNumber, true)
       const transactions = block.transactions.filter(tx => !isAddress(tx.to))
       let transaction = await searchReceipt(transactions, receipt => receipt.contractAddress === address)

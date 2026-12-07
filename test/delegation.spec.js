@@ -38,11 +38,11 @@ describe('delegateOf()', function () {
   }
 })
 
-describe('BcSearch deploymentBlock() with delegation code', function () {
+describe('BcSearch with delegation code', function () {
   const address = '0x00000000000000000000000000000000000000aa'
   const codeFromBlock50 = code => ({
     eth: {
-      getBlock: async () => ({ number: 100 }),
+      getBlock: async hashOrNumber => hashOrNumber === 'latest' ? { number: 100 } : null,
       getCode: async (_address, blockNumber) => blockNumber >= 50 ? code : '0x'
     }
   })
@@ -55,5 +55,10 @@ describe('BcSearch deploymentBlock() with delegation code', function () {
   it('finds no deployment block for an account that holds delegation code', async () => {
     const search = BcSearch(codeFromBlock50(delegationCode))
     expect(await search.deploymentBlock(address)).to.equal(undefined)
+  })
+
+  it('finds no deployment tx for an account that holds delegation code', async () => {
+    const search = BcSearch(codeFromBlock50(delegationCode))
+    expect(await search.deploymentTx(address)).to.equal(undefined)
   })
 })
