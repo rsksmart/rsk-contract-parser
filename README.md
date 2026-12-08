@@ -239,7 +239,7 @@ import {
 } from '@rsksmart/rsk-contract-parser';
 
 const network = 'mainnet';
-// For a regtest node: createRskNodeProvider('mainnet', 'http://localhost:4444') (the first argument only picks the default public URL), net.id '33', and 'regtest' as the network of getRskReleaseByBlockNumber below
+// For a regtest node: network = 'regtest', createRskNodeProvider(network, '<your node URL>') (regtest has no public node) and net.id '33'
 const nod3 = createRskNodeProvider(network);
 const initConfig = {
   net: {

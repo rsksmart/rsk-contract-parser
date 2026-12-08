@@ -100,8 +100,12 @@ const RSK_RELEASES = exports.RSK_RELEASES = {
 
 };
 
-// regtest activates every upgrade at genesis; mainnet lists every release, testnet starts at wasabi
-RSK_RELEASES.regtest = RSK_RELEASES.mainnet.map((release) => ({ ...release, height: 0 }));
+// regtest activates every upgrade at genesis. Mainnet lists every release from orchid on, and a
+// release reaches testnet first, so a name only testnet has is the newest and goes last.
+const releasesByName = new Map(
+  [...RSK_RELEASES.mainnet, ...RSK_RELEASES.testnet].map((release) => [release.name, { ...release, height: 0 }])
+);
+RSK_RELEASES.regtest = [...releasesByName.values()];
 
 /**
  * Get the RSK release for a given block number and network.

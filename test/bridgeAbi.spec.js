@@ -83,25 +83,34 @@ describe('getBridgeAbi(txBlockNumber, bitcoinNetwork) should return the correct 
 })
 
 describe('regtest', () => {
-  const newestReleases = ['mainnet', 'testnet'].map(network => RSK_RELEASES[network].at(-1))
+  const namesOf = releases => releases.map(release => release.name)
+  const mainnetNewest = RSK_RELEASES.mainnet.at(-1)
+  const testnetNewest = RSK_RELEASES.testnet.at(-1)
+  const mainnetHasTestnetNewest = namesOf(RSK_RELEASES.mainnet).includes(testnetNewest.name)
+  const newest = mainnetHasTestnetNewest ? mainnetNewest : testnetNewest
 
   for (const height of [0, 1, 13, 100000000, 'latest']) {
     it(`Should return the newest release of mainnet and testnet for height ${height}`, () => {
       const release = getRskReleaseByBlockNumber(height, 'regtest')
-      for (const newest of newestReleases) {
-        expect(release.name).to.equal(newest.name)
-        expect(release.abi).to.equal(newest.abi)
-      }
+      expect(release.name).to.equal(newest.name)
+      expect(release.abi).to.equal(newest.abi)
     })
   }
 
-  it('Should list every mainnet and testnet release by name, in mainnet order, active from height 0', () => {
+  it('Should list every mainnet and testnet release once, active from height 0', () => {
     const regtest = RSK_RELEASES.regtest
-    expect(regtest.map(release => release.name)).to.deep.equal(RSK_RELEASES.mainnet.map(release => release.name))
+    const bothNetworks = [...RSK_RELEASES.mainnet, ...RSK_RELEASES.testnet]
+    expect(namesOf(regtest)).to.have.members([...new Set(namesOf(bothNetworks))])
+    for (const { name, abi } of bothNetworks) {
+      expect(regtest.find(release => release.name === name), name).to.include({ height: 0, abi })
+    }
+  })
+
+  it('Should keep the activation order of each network', () => {
     for (const network of ['mainnet', 'testnet']) {
-      for (const { name, abi } of RSK_RELEASES[network]) {
-        expect(regtest.find(release => release.name === name), name).to.include({ height: 0, abi })
-      }
+      const networkNames = namesOf(RSK_RELEASES[network])
+      const regtestNames = namesOf(RSK_RELEASES.regtest).filter(name => networkNames.includes(name))
+      expect(regtestNames, network).to.deep.equal(networkNames)
     }
   })
 
@@ -116,7 +125,7 @@ describe('regtest', () => {
     const iface = new Interface(vetiver.filter(i => i.type === 'event'))
     const { data, topics } = iface.encodeEventLog(iface.getEvent('union_rbtc_requested'), [requester, 1000])
     const log = { address: bridge, data, topics, blockNumber: '0xd', logIndex: '0x0' }
-    // nod3.net.version() returns the node's net_version as a string
+    // nod3.net.version() returns { id, name }, with id the node's net_version as a string
     const makeParser = id => new ContractParser({ nod3: {}, initConfig: { net: { id } }, txBlockNumber: 13 })
 
     for (const id of ['33', 33]) {
