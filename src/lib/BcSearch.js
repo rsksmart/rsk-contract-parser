@@ -1,5 +1,6 @@
 import { binarySearchNumber } from './utils'
 import { isAddress } from '@rsksmart/rsk-utils'
+import { delegateOf } from './delegation'
 
 export function BcSearch (nod3) {
   const getBlock = (hashOrNumber) => {
@@ -22,6 +23,7 @@ export function BcSearch (nod3) {
 
   const isContractAtBlock = async (address, blockNumber) => {
     let code = await nod3.eth.getCode(address, blockNumber)
+    if (delegateOf(code)) return false
     code = parseInt(code)
     return !isNaN(code) && code > 0
   }
@@ -43,6 +45,7 @@ export function BcSearch (nod3) {
   const deploymentTx = async (address, { blockNumber, blockTrace, block, highBlock } = {}) => {
     try {
       blockNumber = blockNumber || await deploymentBlock(address, highBlock)
+      if (!blockNumber) return
       block = block || await nod3.eth.getBlock(blockNumber, true)
       const transactions = block.transactions.filter(tx => !isAddress(tx.to))
       let transaction = await searchReceipt(transactions, receipt => receipt.contractAddress === address)

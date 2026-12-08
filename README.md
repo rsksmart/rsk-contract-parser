@@ -307,6 +307,17 @@ const isNftTransfer = log => log.topics.length === 4 && [ERC721_TRANSFER_TOPIC0,
 const nftEventTopic0s = new Set(ERC721_AND_ERC1155_EVENT_TOPIC0S);
 ```
 
+### Delegated accounts (RSKIP-545)
+
+`delegateOf(code)` tells an account's delegation indicator from contract code. It returns the delegate as a lowercase `0x`-prefixed address when the code is exactly the 23 bytes `0xef0100 || address`, and `null` otherwise. It reads the code only: a contract deployed before Vetiver whose code has the same 23 bytes reads as a delegation too.
+
+```javascript
+import { delegateOf } from '@rsksmart/rsk-contract-parser';
+
+const code = await nod3.eth.getCode(address, blockNumber);
+const delegate = delegateOf(code); // '0x1234…7890' or null
+```
+
 ### Parsing Transaction Logs
 
 The `ContractParser` class allows to parse transaction logs.
@@ -408,3 +419,5 @@ const bcSearch = BcSearch(nod3);
 const contractAddress = '0x3A15461d8aE0F0Fb5Fa2629e9DA7D66A794a6e37'; // USDRIF
 const deployment = await bcSearch.deploymentTx(contractAddress);
 ```
+
+The deployment search skips delegation code (see [Delegated accounts](#delegated-accounts-rskip-545)): an account that holds it has no deployment block.
