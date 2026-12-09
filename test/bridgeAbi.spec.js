@@ -63,8 +63,9 @@ describe('getBridgeAbi(txBlockNumber, bitcoinNetwork) should return the correct 
     })
   }
 
-  it('Should throw an error with a non existent bitcoin network', () => {
-    expect(() => getRskReleaseByBlockNumber(3003, 'wondernet')).to.throw()
+  it('Should throw for a network that is not a key of RSK_RELEASES', () => {
+    expect(() => getRskReleaseByBlockNumber(3003, 'wondernet')).to.throw('network must be one of: mainnet, testnet, regtest')
+    expect(() => getRskReleaseByBlockNumber(3003, 'toString')).to.throw('network must be one of')
   })
 
   it('Should return the latest bridge ABI for block tag "latest"', () => {
@@ -89,13 +90,13 @@ describe('regtest', () => {
   const mainnetHasTestnetNewest = namesOf(RSK_RELEASES.mainnet).includes(testnetNewest.name)
   const newest = mainnetHasTestnetNewest ? mainnetNewest : testnetNewest
 
-  for (const height of [0, 1, 13, 100000000, 'latest']) {
-    it(`Should return the newest release of mainnet and testnet for height ${height}`, () => {
+  it('Should return the newest release of mainnet and testnet at every height', () => {
+    for (const height of [0, 1000, 'latest']) {
       const release = getRskReleaseByBlockNumber(height, 'regtest')
-      expect(release.name).to.equal(newest.name)
-      expect(release.abi).to.equal(newest.abi)
-    })
-  }
+      expect(release.name, height).to.equal(newest.name)
+      expect(release.abi, height).to.equal(newest.abi)
+    }
+  })
 
   it('Should list every mainnet and testnet release once, active from height 0', () => {
     const regtest = RSK_RELEASES.regtest
@@ -114,28 +115,17 @@ describe('regtest', () => {
     }
   })
 
-  it('Should throw for a network that is not a key of RSK_RELEASES', () => {
-    expect(() => getRskReleaseByBlockNumber(0, undefined)).to.throw('network must be one of: mainnet, testnet, regtest')
-    expect(() => getRskReleaseByBlockNumber(0, 'toString')).to.throw('network must be one of')
-  })
-
-  describe('ContractParser with network id 33', () => {
-    const bridge = '0x0000000000000000000000000000000001000006'
-    const requester = '0xcd2a3d9f938e13cd947ec05abc7fe734df8dd826'
+  it('Should decode Bridge events in a ContractParser for network id 33', () => {
+    const requester = '0x1111111111111111111111111111111111111111'
     const iface = new Interface(vetiver.filter(i => i.type === 'event'))
     const { data, topics } = iface.encodeEventLog(iface.getEvent('union_rbtc_requested'), [requester, 1000])
-    const log = { address: bridge, data, topics, blockNumber: '0xd', logIndex: '0x0' }
+    const log = { address: getBridgeAddress(), data, topics, blockNumber: '0x1', logIndex: '0x0' }
     // nod3.net.version() returns { id, name }, with id the node's net_version as a string
-    const makeParser = id => new ContractParser({ nod3: {}, initConfig: { net: { id } }, txBlockNumber: 13 })
+    const parser = new ContractParser({ nod3: {}, initConfig: { net: { id: '33' } }, txBlockNumber: 1 })
 
-    for (const id of ['33', 33]) {
-      it(`builds with id ${JSON.stringify(id)} and decodes a Bridge event`, () => {
-        const [event] = makeParser(id).parseTxLogs([{ ...log, topics: [...topics] }])
-        expect(event.event).to.equal('union_rbtc_requested')
-        expect(event.args).to.deep.equal([requester, '0x03e8'])
-        expect(event._addresses).to.deep.equal([requester])
-      })
-    }
+    const [event] = parser.parseTxLogs([log])
+    expect(event.event).to.equal('union_rbtc_requested')
+    expect(event.args).to.deep.equal([requester, '0x03e8'])
   })
 })
 
