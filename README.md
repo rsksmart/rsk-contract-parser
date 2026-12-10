@@ -239,10 +239,11 @@ import {
 } from '@rsksmart/rsk-contract-parser';
 
 const network = 'mainnet';
+// For a regtest node: network = 'regtest', createRskNodeProvider(network, '<your node URL>') (regtest has no public node) and net.id '33'
 const nod3 = createRskNodeProvider(network);
 const initConfig = {
   net: {
-    id: '30' // '30' for RSK Mainnet, '31' for RSK Testnet
+    id: '30' // '30' for RSK Mainnet, '31' for RSK Testnet, '33' for regtest
   }
 }
 
@@ -255,7 +256,7 @@ const remascAddress = parser.getNativeContractAddress('remasc'); // '0x000000000
 // To interact with the bridge and decode its events, we need to get the correct rsk release for the specified block and network, which contains the proper bridge ABI
 const bridgeRelease = getRskReleaseByBlockNumber(7338024, network);
 
-// Each network has its own RSK releases values.
+// Each network has its own RSK releases values. On 'regtest' every upgrade is active from genesis, so the newest release applies at every height.
 console.log(RSK_RELEASES[network]);
 ```
 

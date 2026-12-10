@@ -100,10 +100,17 @@ export const RSK_RELEASES = {
   ]
 }
 
+// regtest activates every upgrade at genesis. Mainnet lists every release from orchid on, and a
+// release reaches testnet first, so a name only testnet has is the newest and goes last.
+const releasesByName = new Map(
+  [...RSK_RELEASES.mainnet, ...RSK_RELEASES.testnet].map(release => [release.name, { ...release, height: 0 }])
+)
+RSK_RELEASES.regtest = [...releasesByName.values()]
+
 /**
  * Get the RSK release for a given block number and network.
  * @param {number | string} blockNumber - The block number to get the release for. Default is 'latest'.
- * @param {string} network - The network to get the release for. Can be either "testnet" or "mainnet".
+ * @param {string} network - The network to get the release for. Can be "mainnet", "testnet" or "regtest".
  * @returns {Object} The release for the given block number and network.
  * @example
  * const mainnetRelease = getRskReleaseByBlockNumber(6200000, 'mainnet')
@@ -131,8 +138,8 @@ export function getRskReleaseByBlockNumber (blockNumber = 'latest', network) {
     throw new Error('blockNumber must be a number or "latest"')
   }
 
-  if (!['testnet', 'mainnet'].includes(network)) {
-    throw new Error('network must be either "testnet" or "mainnet"')
+  if (!Object.hasOwn(RSK_RELEASES, network)) {
+    throw new Error(`network must be one of: ${Object.keys(RSK_RELEASES).join(', ')}`)
   }
 
   const releases = RSK_RELEASES[network]
