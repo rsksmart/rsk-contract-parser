@@ -7,6 +7,13 @@ import hop from './bridge-hop.json'
 import lovell from './bridge-lovell.json'
 import reed from './bridge-reed.json'
 import vetiver from './bridge-vetiver.json'
+import cardamom from './bridge-cardamom.json'
+
+const mainnetVetiver = { name: 'vetiver', height: 8804200, abi: vetiver }
+const testnetVetiver = { name: 'vetiver', height: 7604200, abi: vetiver }
+
+// The Cardamom ABI only adds to Vetiver's, so it applies from Vetiver's height until Core sets Cardamom's.
+const cardamomFrom = ({ height }) => ({ name: 'cardamom', height, abi: cardamom })
 
 export const RSK_RELEASES = {
   mainnet: [
@@ -50,11 +57,8 @@ export const RSK_RELEASES = {
       height: 8052200,
       abi: reed
     },
-    {
-      name: 'vetiver',
-      height: 8804200,
-      abi: vetiver
-    }
+    mainnetVetiver,
+    cardamomFrom(mainnetVetiver)
   ],
   testnet: [
     {
@@ -92,11 +96,8 @@ export const RSK_RELEASES = {
       height: 6835700,
       abi: reed
     },
-    {
-      name: 'vetiver',
-      height: 7604200,
-      abi: vetiver
-    }
+    testnetVetiver,
+    cardamomFrom(testnetVetiver)
   ]
 }
 

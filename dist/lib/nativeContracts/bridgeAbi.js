@@ -6,7 +6,14 @@ var _bridgeFingerroot = _interopRequireDefault(require("./bridge-fingerroot.json
 var _bridgeHop = _interopRequireDefault(require("./bridge-hop.json"));
 var _bridgeLovell = _interopRequireDefault(require("./bridge-lovell.json"));
 var _bridgeReed = _interopRequireDefault(require("./bridge-reed.json"));
-var _bridgeVetiver = _interopRequireDefault(require("./bridge-vetiver.json"));function _interopRequireDefault(e) {return e && e.__esModule ? e : { default: e };}
+var _bridgeVetiver = _interopRequireDefault(require("./bridge-vetiver.json"));
+var _bridgeCardamom = _interopRequireDefault(require("./bridge-cardamom.json"));function _interopRequireDefault(e) {return e && e.__esModule ? e : { default: e };}
+
+const mainnetVetiver = { name: 'vetiver', height: 8804200, abi: _bridgeVetiver.default };
+const testnetVetiver = { name: 'vetiver', height: 7604200, abi: _bridgeVetiver.default };
+
+// The Cardamom ABI only adds to Vetiver's, so it applies from Vetiver's height until Core sets Cardamom's.
+const cardamomFrom = ({ height }) => ({ name: 'cardamom', height, abi: _bridgeCardamom.default });
 
 const RSK_RELEASES = exports.RSK_RELEASES = {
   mainnet: [
@@ -50,11 +57,8 @@ const RSK_RELEASES = exports.RSK_RELEASES = {
     height: 8052200,
     abi: _bridgeReed.default
   },
-  {
-    name: 'vetiver',
-    height: 8804200,
-    abi: _bridgeVetiver.default
-  }],
+  mainnetVetiver,
+  cardamomFrom(mainnetVetiver)],
 
   testnet: [
   {
@@ -92,11 +96,8 @@ const RSK_RELEASES = exports.RSK_RELEASES = {
     height: 6835700,
     abi: _bridgeReed.default
   },
-  {
-    name: 'vetiver',
-    height: 7604200,
-    abi: _bridgeVetiver.default
-  }]
+  testnetVetiver,
+  cardamomFrom(testnetVetiver)]
 
 };
 
