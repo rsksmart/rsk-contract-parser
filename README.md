@@ -239,10 +239,11 @@ import {
 } from '@rsksmart/rsk-contract-parser';
 
 const network = 'mainnet';
+// For a regtest node: network = 'regtest', createRskNodeProvider(network, '<your node URL>') (regtest has no public node) and net.id '33'
 const nod3 = createRskNodeProvider(network);
 const initConfig = {
   net: {
-    id: '30' // '30' for RSK Mainnet, '31' for RSK Testnet
+    id: '30' // '30' for RSK Mainnet, '31' for RSK Testnet, '33' for regtest
   }
 }
 
@@ -255,7 +256,7 @@ const remascAddress = parser.getNativeContractAddress('remasc'); // '0x000000000
 // To interact with the bridge and decode its events, we need to get the correct rsk release for the specified block and network, which contains the proper bridge ABI
 const bridgeRelease = getRskReleaseByBlockNumber(7338024, network);
 
-// Each network has its own RSK releases values.
+// Each network has its own RSK releases values. On 'regtest' every upgrade is active from genesis, so the newest release applies at every height.
 console.log(RSK_RELEASES[network]);
 ```
 
@@ -305,6 +306,28 @@ import {
 const isNftTransfer = log => log.topics.length === 4 && [ERC721_TRANSFER_TOPIC0, ERC1155_TRANSFER_SINGLE_TOPIC0, ERC1155_TRANSFER_BATCH_TOPIC0].includes(log.topics[0]);
 
 const nftEventTopic0s = new Set(ERC721_AND_ERC1155_EVENT_TOPIC0S);
+```
+
+### Delegated accounts (RSKIP-545)
+
+`delegateOf(code)` tells an account's delegation indicator from contract code. It returns the delegate as a lowercase `0x`-prefixed address when the code is exactly the 23 bytes `0xef0100 || address`, and `null` otherwise. It reads the code only: a contract deployed before Vetiver whose code has the same 23 bytes reads as a delegation too.
+
+```javascript
+import { delegateOf } from '@rsksmart/rsk-contract-parser';
+
+const code = await nod3.eth.getCode(address, blockNumber);
+const delegate = delegateOf(code); // '0x1234…7890' or null
+```
+
+### Authorization authorities (RSKIP-545)
+
+A set-code transaction (type `0x4`) carries an `authorizationList`, and the node returns no signer for its tuples. `recoverAuthority(tuple)` recovers it from the tuple's `yParity`, `r` and `s` over `keccak256(0x05 || rlp([chainId, address, nonce]))`. It returns the authority as a lowercase `0x`-prefixed address, or `null` where the node refuses the signature: a `yParity` other than 0 or 1, an `r` or `s` of 0, an `r` not below the curve order, an `s` above half the curve order, a signature that recovers no key, or a zero-address result. It does not check the chain id or the nonce: a tuple the node skips for those still has a signer.
+
+```javascript
+import { recoverAuthority } from '@rsksmart/rsk-contract-parser';
+
+// tx: a type-4 transaction as the node's eth_getTransactionByHash returns it
+const authorities = tx.authorizationList.map(recoverAuthority); // ['0xcf7c…6036', null, …]
 ```
 
 ### Parsing Transaction Logs
@@ -408,3 +431,5 @@ const bcSearch = BcSearch(nod3);
 const contractAddress = '0x3A15461d8aE0F0Fb5Fa2629e9DA7D66A794a6e37'; // USDRIF
 const deployment = await bcSearch.deploymentTx(contractAddress);
 ```
+
+The deployment search skips delegation code (see [Delegated accounts](#delegated-accounts-rskip-545)): an account that holds it has no deployment block.

@@ -58,7 +58,7 @@ class ContractParser {
    *     remasc: '0x0000000000000000000000000000000001000008' // Remasc contract address
    *   },
    *   net: {
-   *     id: '30', // 30: RSK Mainnet, 31: RSK Testnet
+   *     id: '30', // 30: RSK Mainnet, 31: RSK Testnet, 33: regtest
    *   }
    * }
    * @param {Nod3} options.nod3 - Nod3 instance for making blockchain calls. Required for most functionality including contract analysis, proxy detection, and event decoding.
