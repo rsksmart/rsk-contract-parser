@@ -9,8 +9,9 @@ import hop from '../src/lib/nativeContracts/bridge-hop.json'
 import lovell from '../src/lib/nativeContracts/bridge-lovell.json'
 import reed from '../src/lib/nativeContracts/bridge-reed.json'
 import vetiver from '../src/lib/nativeContracts/bridge-vetiver.json'
+import cardamom from '../src/lib/nativeContracts/bridge-cardamom.json'
 import { getRskReleaseByBlockNumber, RSK_RELEASES } from '../src/lib/nativeContracts/bridgeAbi'
-import { getBridgeAddress, getRemascAddress } from '../src/lib/utils'
+import { getBridgeAddress, getRemascAddress, removeAbiSignatureData } from '../src/lib/utils'
 import { ContractParser } from '../src/lib/ContractParser'
 
 describe('All abis must be in ascendant order', () => {
@@ -18,14 +19,14 @@ describe('All abis must be in ascendant order', () => {
   const testnetAbis = RSK_RELEASES.testnet
 
   for (let i = 1; i < mainnetAbis.length; i++) {
-    it('Should current height be higher than the previous one', () => {
-      expect(mainnetAbis[i].height).to.be.greaterThan(mainnetAbis[i - 1].height)
+    it('Should current height not be lower than the previous one', () => {
+      expect(mainnetAbis[i].height).to.be.at.least(mainnetAbis[i - 1].height)
     })
   }
 
   for (let i = 1; i < testnetAbis.length; i++) {
-    it('Should current height be higher than the previous one', () => {
-      expect(testnetAbis[i].height).to.be.greaterThan(testnetAbis[i - 1].height)
+    it('Should current height not be lower than the previous one', () => {
+      expect(testnetAbis[i].height).to.be.at.least(testnetAbis[i - 1].height)
     })
   }
 })
@@ -38,7 +39,7 @@ describe('getBridgeAbi(txBlockNumber, bitcoinNetwork) should return the correct 
     { height: 5468005, abi: fingerroot, name: 'fingerroot' },
     { height: 7338024, abi: lovell, name: 'lovell' },
     { height: 8052200, abi: reed, name: 'reed' },
-    { height: 8804200, abi: vetiver, name: 'vetiver' }
+    { height: 8804200, abi: cardamom, name: 'cardamom' }
   ]
   const testnetTestExpectations = [
     { height: 0, abi: wasabi, name: 'wasabi' },
@@ -46,7 +47,7 @@ describe('getBridgeAbi(txBlockNumber, bitcoinNetwork) should return the correct 
     { height: 3103001, abi: hop, name: 'hop' },
     { height: 6110487, abi: lovell, name: 'lovell' },
     { height: 6835700, abi: reed, name: 'reed' },
-    { height: 7604200, abi: vetiver, name: 'vetiver' }
+    { height: 7604200, abi: cardamom, name: 'cardamom' }
   ]
 
   for (const { height, abi, name } of mainnetTestExpectations) {
@@ -80,6 +81,27 @@ describe('getBridgeAbi(txBlockNumber, bitcoinNetwork) should return the correct 
     expect(() => getRskReleaseByBlockNumber([], 'mainnet')).to.throw()
     expect(() => getRskReleaseByBlockNumber({}, 'mainnet')).to.throw()
     expect(() => getRskReleaseByBlockNumber(true, 'mainnet')).to.throw()
+  })
+})
+
+describe('A release that shares its height with the previous one', () => {
+  for (const network of ['mainnet', 'testnet']) {
+    const releases = RSK_RELEASES[network]
+    releases.slice(1).forEach((release, i) => {
+      const previous = releases[i]
+      if (release.height !== previous.height) return
+      it(`Should keep every ${previous.name} ABI entry in ${release.name} on ${network}`, () => {
+        expect(release.abi.map(removeAbiSignatureData)).to.deep.include.members(previous.abi.map(removeAbiSignatureData))
+      })
+    })
+  }
+})
+
+describe('Newest release', () => {
+  it('Should hold the pinned package Bridge ABI', () => {
+    for (const network of ['mainnet', 'testnet']) {
+      expect(RSK_RELEASES[network].at(-1).abi.map(removeAbiSignatureData), network).to.deep.equal(upstreamBridge.abi.map(removeAbiSignatureData))
+    }
   })
 })
 
@@ -132,7 +154,7 @@ describe('regtest', () => {
 describe('Bridge ABI peg-out fee methods', () => {
   const pegOutWeis = '1000000000000000000' // 1e18
 
-  it('decodes getEstimatedFeesForPegOutAmount(uint256 pegOutAmountInWeis) from latest (vetiver) ABI', () => {
+  it('decodes getEstimatedFeesForPegOutAmount(uint256 pegOutAmountInWeis) from the Vetiver ABI', () => {
     const iface = new Interface(vetiver.filter(i => i.type === 'function'))
     const data = iface.encodeFunctionData('getEstimatedFeesForPegOutAmount', [pegOutWeis])
     const parsed = iface.parseTransaction({ data })
@@ -140,7 +162,7 @@ describe('Bridge ABI peg-out fee methods', () => {
     expect(parsed.args.pegOutAmountInWeis.toString()).to.equal(pegOutWeis)
   })
 
-  it('decodes getEstimatedFeesForNextPegOutEvent() from latest (vetiver) ABI', () => {
+  it('decodes getEstimatedFeesForNextPegOutEvent() from the Vetiver ABI', () => {
     const iface = new Interface(vetiver.filter(i => i.type === 'function'))
     const data = iface.encodeFunctionData('getEstimatedFeesForNextPegOutEvent', [])
     const parsed = iface.parseTransaction({ data })
