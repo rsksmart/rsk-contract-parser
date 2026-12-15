@@ -7,6 +7,7 @@ import hop from './bridge-hop.json'
 import lovell from './bridge-lovell.json'
 import reed from './bridge-reed.json'
 import vetiver from './bridge-vetiver.json'
+import cardamom from './bridge-cardamom.json'
 
 export const RSK_RELEASES = {
   mainnet: [
@@ -54,6 +55,12 @@ export const RSK_RELEASES = {
       name: 'vetiver',
       height: 8804200,
       abi: vetiver
+    },
+    // Vetiver's height until Core sets Cardamom's: its ABI only adds to Vetiver's.
+    {
+      name: 'cardamom',
+      height: 8804200,
+      abi: cardamom
     }
   ],
   testnet: [
@@ -96,6 +103,12 @@ export const RSK_RELEASES = {
       name: 'vetiver',
       height: 7604200,
       abi: vetiver
+    },
+    // Vetiver's height until Core sets Cardamom's: its ABI only adds to Vetiver's.
+    {
+      name: 'cardamom',
+      height: 7604200,
+      abi: cardamom
     }
   ]
 }
