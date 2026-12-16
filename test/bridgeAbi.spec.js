@@ -39,7 +39,9 @@ describe('getBridgeAbi(txBlockNumber, bitcoinNetwork) should return the correct 
     { height: 5468005, abi: fingerroot, name: 'fingerroot' },
     { height: 7338024, abi: lovell, name: 'lovell' },
     { height: 8052200, abi: reed, name: 'reed' },
-    { height: 8804200, abi: cardamom, name: 'cardamom' }
+    { height: 8804200, abi: vetiver, name: 'vetiver' },
+    { height: 9583599, abi: vetiver, name: 'vetiver' },
+    { height: 9583600, abi: cardamom, name: 'cardamom' }
   ]
   const testnetTestExpectations = [
     { height: 0, abi: wasabi, name: 'wasabi' },
@@ -47,7 +49,9 @@ describe('getBridgeAbi(txBlockNumber, bitcoinNetwork) should return the correct 
     { height: 3103001, abi: hop, name: 'hop' },
     { height: 6110487, abi: lovell, name: 'lovell' },
     { height: 6835700, abi: reed, name: 'reed' },
-    { height: 7604200, abi: cardamom, name: 'cardamom' }
+    { height: 7604200, abi: vetiver, name: 'vetiver' },
+    { height: 8479599, abi: vetiver, name: 'vetiver' },
+    { height: 8479600, abi: cardamom, name: 'cardamom' }
   ]
 
   for (const { height, abi, name } of mainnetTestExpectations) {

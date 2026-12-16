@@ -56,10 +56,9 @@ const RSK_RELEASES = exports.RSK_RELEASES = {
     height: 8804200,
     abi: _bridgeVetiver.default
   },
-  // Vetiver's height until Core sets Cardamom's: its ABI only adds to Vetiver's.
   {
     name: 'cardamom',
-    height: 8804200,
+    height: 9583600,
     abi: _bridgeCardamom.default
   }],
 
@@ -104,10 +103,9 @@ const RSK_RELEASES = exports.RSK_RELEASES = {
     height: 7604200,
     abi: _bridgeVetiver.default
   },
-  // Vetiver's height until Core sets Cardamom's: its ABI only adds to Vetiver's.
   {
     name: 'cardamom',
-    height: 7604200,
+    height: 8479600,
     abi: _bridgeCardamom.default
   }]
 
