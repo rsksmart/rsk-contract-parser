@@ -56,10 +56,9 @@ export const RSK_RELEASES = {
       height: 8804200,
       abi: vetiver
     },
-    // Vetiver's height until Core sets Cardamom's: its ABI only adds to Vetiver's.
     {
       name: 'cardamom',
-      height: 8804200,
+      height: 9583600,
       abi: cardamom
     }
   ],
@@ -104,10 +103,9 @@ export const RSK_RELEASES = {
       height: 7604200,
       abi: vetiver
     },
-    // Vetiver's height until Core sets Cardamom's: its ABI only adds to Vetiver's.
     {
       name: 'cardamom',
-      height: 7604200,
+      height: 8479600,
       abi: cardamom
     }
   ]
