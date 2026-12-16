@@ -109,12 +109,29 @@ jobs:
           PACKAGE_VERSION=$(cat package.json | jq -r .version)
           FULL_PACKAGE_NAME="${PACKAGE_NAME}@${PACKAGE_VERSION}"
 
-          # Wait for package propagation
+          # Wait for package propagation: the registry can take several minutes
+          # to serve a freshly published version, so poll with backoff instead
+          # of a single fixed sleep.
           echo "Waiting for package propagation..."
-          sleep 15
+          MAX_ATTEMPTS=12
+          DELAY=10
+          POST_UPLOAD_HASH=""
+          for ATTEMPT in $(seq 1 $MAX_ATTEMPTS); do
+            POST_UPLOAD_HASH=$(npm view "$FULL_PACKAGE_NAME" dist.shasum --prefer-online 2>/dev/null || true)
+            if [ -n "$POST_UPLOAD_HASH" ]; then
+              echo "Found $FULL_PACKAGE_NAME on attempt $ATTEMPT"
+              break
+            fi
+            echo "Attempt $ATTEMPT/$MAX_ATTEMPTS: $FULL_PACKAGE_NAME not visible yet, retrying in ${DELAY}s..."
+            sleep $DELAY
+            DELAY=$(( DELAY * 2 > 60 ? 60 : DELAY * 2 ))
+          done
 
-          # Fetch the shasum from npm
-          POST_UPLOAD_HASH=$(npm view $FULL_PACKAGE_NAME dist.shasum)
+          if [ -z "$POST_UPLOAD_HASH" ]; then
+            echo "$FULL_PACKAGE_NAME was not visible on the registry after $MAX_ATTEMPTS attempts"
+            exit 1
+          fi
+
           echo "POST_UPLOAD_HASH=$POST_UPLOAD_HASH" >> $GITHUB_OUTPUT
           echo "POST_UPLOAD_HASH: $POST_UPLOAD_HASH"
 
